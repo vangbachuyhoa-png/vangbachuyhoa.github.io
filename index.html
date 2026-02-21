@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bảng giá vàng Huy Hòa</title>
+
+  <!-- AUTO-FIT SCALE: giữ nguyên mọi font-size gốc, chỉ scale cả UI theo màn hình -->
+  <script>
+    (function () {
+      const BASE_W = 1920, BASE_H = 1080;
+
+      function applyScale() {
+        const w = window.innerWidth || BASE_W;
+        const h = window.innerHeight || BASE_H;
+        const scale = Math.min(w / BASE_W, h / BASE_H);
+        document.documentElement.style.setProperty("--uiScale", String(scale));
+      }
+
+      window.addEventListener("resize", applyScale, { passive: true });
+      window.addEventListener("orientationchange", applyScale, { passive: true });
+      window.addEventListener("load", applyScale);
+      document.addEventListener("DOMContentLoaded", applyScale);
+      applyScale();
+    })();
+  </script>
+
+  <style>
+    *{ box-sizing:border-box; }
+    :root { --uiScale: 1; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #000;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* GIỮ BẢN THIẾT KẾ 1920x1080, SCALE THEO MÀN HÌNH */
+    .screen {
+      width: 1920px;
+      height: 1080px;
+      margin: 0 auto;
+      background: #000;
+      padding: 12px;
+
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(var(--uiScale));
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(#4a0000, #2a0000);
+      border: 6px solid #663300;
+      padding: 14px 20px 10px;
+      position: relative;
+      color: #ffeb3b;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .board-header {
+      display: grid;
+      grid-template-columns: 190px auto 290px;
+      align-items: center;
+      column-gap: 20px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid #663300;
+    }
+
+    .logo { cursor: pointer; }
+    .logo img {
+      width: 170px;
+      height: auto;
+      display: block;
+    }
+
+    .title-block { text-align: center; }
+
+    .shop-name {
+      font-size: 56px;
+      font-weight: bold;
+      color: #ffeb3b;
+      text-shadow: 0 0 14px #ffeb3b;
+    }
+
+    .mst {
+      margin-top: 6px;
+      font-size: 26px;
+      color: #ffe082;
+      font-weight: bold;
+    }
+
+    .contact-block {
+      justify-self: end;
+      text-align: left;
+      font-size: 26px;
+    }
+
+    .phone-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-bottom: 6px;
+      color: #ffe082;
+    }
+
+    .phone-row img {
+      width: 34px;
+      height: 34px;
+      margin-left: 8px;
+    }
+
+    .sub-header {
+      display: grid;
+      grid-template-columns: auto 480px;
+      align-items: center;
+      margin-top: 10px;
+      padding-bottom: 8px;
+      border-bottom: 3px solid #663300;
+    }
+
+    .gold-title {
+      text-align: center;
+      font-size: 44px;
+      font-weight: bold;
+      color: #ffff33;
+      text-shadow: 0 0 12px #ffff33;
+    }
+
+    .date-time{
+      text-align:right;
+      font-size:26px;
+      color:#ffff99;
+      padding-right:8px;
+      font-weight:700;
+      letter-spacing:.5px;
+      line-height:1.2;
+    }
+
+    /* ===== CONTENT ===== */
+    .content-row {
+      display: grid;
+      grid-template-columns: 2.4fr 1.15fr;
+      column-gap: 16px;
+      margin-top: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .left-panel {
+      padding-right: 8px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .top-left-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:6px;
+      flex:0 0 auto;
+    }
+
+    .unit{
+      font-size:22px;
+      color:#ffcc80;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 34px;
+      font-weight: bold;
+    }
+
+    th, td {
+      border: 1px solid #663300;
+      padding: 16px 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #c40000;
+      color: #ffffff;
+    }
+
+    td {
+      background: #420000;
+      color: #ffeb3b;
+    }
+
+    .gold-type {
+      text-align: left;
+      padding-left: 22px;
+    }
+
+    .right-panel {
+      border-left: 2px solid #663300;
+      padding-left: 10px;
+      display: flex;
+      align-items: stretch;
+      height: 100%;
+    }
+
+    .chart-frame{
+      width:100%;
+      border:3px solid #663300;
+      padding:6px;
+      background:#000;
+      cursor:pointer;
+      display:flex;
+      min-height:0;
+    }
+
+    .chart-frame img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+    }
+
+    .footer {
+      border-top: 3px solid #663300;
+      padding-top: 8px;
+      font-size: 26px;
+      color: #ffff55;
+      letter-spacing: 3px;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-top: 6px;
+    }
+
+    .footer-inner{
+      display:inline-block;
+      padding-left:100%;
+      animation:marquee 18s linear infinite;
+    }
+
+    @keyframes marquee{
+      0%{ transform:translateX(0); }
+      100%{ transform:translateX(-100%); }
+    }
+
+    /* ===== MODAL EDIT ===== */
+    .edit-modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+    }
+
+    .edit-modal.active{ display:flex; }
+
+    /* Modal scale theo màn hình cho dễ thao tác (không đổi font-size gốc) */
+    .edit-box{
+      background:#330000;
+      border:2px solid #ffeb3b;
+      padding:18px 22px;
+      width:900px;
+      max-width:96vw;
+      color:#ffeb3b;
+      font-family:Arial, sans-serif;
+      font-weight:700;
+
+      transform: scale(clamp(1, var(--uiScale), 2));
+      transform-origin: center;
+      will-change: transform;
+    }
+
+    .edit-box h3{
+      margin:0 0 10px;
+      text-align:center;
+      font-size:22px;
+      font-weight:800;
+    }
+
+    .uid-line{
+      font-size:13px;
+      color:#ffcc80;
+      margin:6px 0 10px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .edit-header-fields{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      column-gap:12px;
+      row-gap:6px;
+      margin-bottom:10px;
+    }
+
+    .field{ display:flex; align-items:center; gap:6px; }
+    .field label{ flex:0 0 110px; font-size:14px; font-weight:700; }
+
+    .field input{
+      flex:1;
+      background:#200;
+      border:1px solid #996600;
+      color:#ffeb3b;
+      padding:6px 8px;
+      font-size:16px;
+      font-weight:700;
+    }
+
+    .edit-box table{ width:100%; border-collapse:collapse; font-size:18px; }
+    .edit-box th{ font-size:16px; padding:8px; }
+    .edit-box td{ padding:6px; }
+    .edit-box th, .edit-box td{ border:1px solid #663300; text-align:center; }
+
+    .edit-box input[type="text"]{
+      width:100%;
+      background:#200;
+      border:1px solid #996600;
+      color:#ffeb3b;
+      padding:6px 6px;
+      text-align:center;
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .hint{
+      margin-top:6px;
+      font-size:13px;
+      color:#ffcc80;
+      line-height:1.35;
+    }
+
+    .edit-actions{ margin-top:10px; text-align:right; }
+
+    .edit-btn{
+      background:#ffeb3b;
+      border:none;
+      padding:8px 16px;
+      margin-left:8px;
+      font-weight:900;
+      color:#400000;
+      border-radius:6px;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .edit-btn.cancel{ background:#b0bec5; color:#000; }
+  </style>
+</head>
+
+<body>
+  <div class="screen">
+    <div class="board">
+
+      <!-- HEADER -->
+      <div class="board-header">
+        <div class="logo" id="logoBtn" title="Nhấn giữ (điện thoại) hoặc double click (PC) để chỉnh sửa">
+          <img src="assets/than-tai.png" alt="Thần Tài">
+        </div>
+
+        <div class="title-block">
+          <div class="shop-name" id="shop-name">VÀNG BẠC HUY HÒA</div>
+          <div class="mst" id="mst">MST: 2900328220</div>
+        </div>
+
+        <div class="contact-block">
+          <div class="phone-row">
+            <span id="phone1">0979 757 699</span>
+            <img src="assets/phone.png" alt="Phone">
+          </div>
+          <div class="phone-row">
+            <span id="phone2">0979 757 699 </span>
+            <img src="assets/phone.png" alt="Phone">
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB HEADER -->
+      <div class="sub-header">
+        <div class="gold-title">GIÁ VÀNG HÔM NAY</div>
+        <div class="date-time" id="datetime"></div>
+      </div>
+
+      <!-- CONTENT -->
+      <div class="content-row">
+        <div class="left-panel">
+          <div class="top-left-row">
+            <div class="unit">Đơn vị tính: Nghìn đồng / 1 chỉ</div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>LOẠI VÀNG</th>
+                <th>MUA VÀO</th>
+                <th>BÁN RA</th>
+              </tr>
+            </thead>
+            <tbody id="gold-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="right-panel">
+          <div class="chart-frame" id="chart-frame" title="Nhấn để đổi hình biểu đồ (chỉ admin)">
+            <img id="chart-image" src="assets/gold-chart.png" alt="Biểu đồ giá vàng">
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="footer">
+        <div class="footer-inner" id="footerText">
+          GIA CÔNG CHẾ TÁC VÀNG TA - VÀNG TÂY - BẠC *** QUÝ KHÁCH VUI LÒNG KIỂM TRA TIỀN TRƯỚC KHI RỜI CỬA HÀNG
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Upload chart -->
+  <input type="file" id="chart-upload" accept="image/*" style="display:none">
+
+  <!-- EDIT MODAL -->
+  <div class="edit-modal" id="edit-modal">
+    <div class="edit-box">
+      <h3>Cập nhật thông tin & giá vàng</h3>
+
+      <div class="uid-line">
+        <div>UID thiết bị (admin): <b id="uidText">...</b></div>
+        <div>Trạng thái quyền sửa: <b id="adminState">...</b></div>
+      </div>
+
+      <div class="edit-header-fields">
+        <div class="field">
+          <label for="edit-shop-name">Tên cửa hàng:</label>
+          <input id="edit-shop-name" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-mst">MST:</label>
+          <input id="edit-mst" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-phone1">Điện thoại 1:</label>
+          <input id="edit-phone1" type="text">
+        </div>
+        <div class="field">
+          <label for="edit-phone2">Điện thoại 2:</label>
+          <input id="edit-phone2" type="text">
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>LOẠI VÀNG</th>
+            <th>MUA VÀO</th>
+            <th>BÁN RA</th>
+          </tr>
+        </thead>
+        <tbody id="edit-table-body"></tbody>
+      </table>
+
+      <div class="hint">
+        • Bấm <b>Lưu & đồng bộ</b> là tất cả máy đổi ngay.<br/>
+        • Nếu báo “không có quyền sửa”, thêm UID vào Firebase → Realtime Database → Data → <b>admins/UID = true</b>.<br/>
+        • Biểu đồ mặc định: Kitco (tự refresh theo ngày). Admin vẫn có thể upload ảnh để thay thế.
+      </div>
+
+      <div class="edit-actions">
+        <button class="edit-btn cancel" id="cancel-edit" type="button">Đóng</button>
+        <button class="edit-btn" id="saveBtn" type="button">Lưu & đồng bộ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getDatabase, ref, onValue, get, set, update, child } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+
+    // ===== Firebase config của bạn =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTxO03JDNALusYAcKRnLBrK4ii7X-qvlo",
+      authDomain: "vangbachainghia.firebaseapp.com",
+      databaseURL: "https://vangbachainghia-default-rtdb.firebaseio.com",
+      projectId: "vangbachainghia",
+      storageBucket: "vangbachainghia.firebasestorage.app",
+      messagingSenderId: "749895094058",
+      appId: "1:749895094058:web:8174a3552d1c0497da5853",
+      measurementId: "G-B3EVPJ9CLV"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const auth = getAuth(app);
+
+    // ===== Default board =====
+    const DEFAULT_BOARD = {
+      header: {
+        shopName: "VÀNG BẠC HUY HÒA",
+        mst: "2900328220",
+        phone1: "0979 7576 99",
+        phone2: "0979 7576 99"
+      },
+      prices: [
+        { type: "VÀNG 9999", buy: "14.250", sell: "14.650" },
+        { type: "VÀNG 999", buy: "14.200", sell: "14.600" },
+        { type: "VÀNG TRANG SỨC 99", buy: "14.100", sell: "14.550" },
+        { type: "VÀNG TÂY 75%", buy: "9.400", sell: "11.400" },
+        { type: "VÀNG TÂY 61%", buy: "8.430", sell: "9.430" },
+        { type: "VÀNG TÂY 58.5%", buy: "7.230", sell: "8.230" },
+        { type: "VÀNG TÂY 41.7%", buy: "5.000", sell: "6.150" },
+        { type: "BẠC 90%", buy: "130", sell: "280" }
+      ],
+      chart: {
+        url: "https://www.kitco.com/chart-images/images/live/gold.gif", // tự cập nhật từ Kitco
+        dataUrl: "" // admin có thể upload để thay thế (khi upload sẽ set url="")
+      },
+      footerText: "GIA CÔNG CHẾ TÁC VÀNG TA - VÀNG TÂY - BẠC *** QUÝ KHÁCH VUI LÒNG KIỂM TRA TIỀN TRƯỚC KHI RỜI CỬA HÀNG",
+      updatedAt: Date.now()
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const boardRef = ref(db, "board");
+    const adminsRef = ref(db, "admins");
+
+    let state = structuredClone(DEFAULT_BOARD);
+    let uid = null;
+    let isAdmin = false;
+
+    // ===== Time realtime =====
+    function updateDateTime() {
+      const now = new Date();
+      const weekdays = ["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+      const weekday = weekdays[now.getDay()];
+      const day = now.getDate();
+      const month = now.getMonth()+1;
+      const year = now.getFullYear();
+      const hh = String(now.getHours()).padStart(2,"0");
+      const mm = String(now.getMinutes()).padStart(2,"0");
+      const ss = String(now.getSeconds()).padStart(2,"0");
+      $("datetime").textContent = `${weekday}, ${day} tháng ${month} năm ${year} | ${hh}:${mm}:${ss}`;
+    }
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // ===== Helpers =====
+    function normalizeBoard(b) {
+      const out = structuredClone(DEFAULT_BOARD);
+      if (b && typeof b === "object") {
+        out.header = { ...out.header, ...(b.header || {}) };
+        out.footerText = (typeof b.footerText === "string" && b.footerText.trim()) ? b.footerText : out.footerText;
+        out.updatedAt = b.updatedAt || out.updatedAt;
+
+        if (Array.isArray(b.prices) && b.prices.length) out.prices = b.prices;
+        if (b.chart && typeof b.chart === "object") out.chart = { ...out.chart, ...b.chart };
+      }
+      return out;
+    }
+
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function getUiScale(){
+      const v = getComputedStyle(document.documentElement).getPropertyValue("--uiScale").trim();
+      const n = Number(v);
+      if (!Number.isFinite(n) || n <= 0) return 1;
+      return Math.max(0.5, Math.min(n, 3)); // clamp an toàn
+    }
+
+    // Cache-buster theo ngày (để qua ngày tự lấy ảnh mới, tránh cache TV/browser)
+    function dayKeyLocal() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}${m}${day}`;
+    }
+    function withCacheBuster(url, key) {
+      return url + (url.includes("?") ? "&" : "?") + "v=" + key;
+    }
+
+    // ===== Render =====
+    function renderAll() {
+      state = normalizeBoard(state);
+
+      $("shop-name").textContent = state.header.shopName;
+      $("mst").textContent = "MST: " + state.header.mst;
+      $("phone1").textContent = state.header.phone1;
+      $("phone2").textContent = state.header.phone2;
+      $("footerText").textContent = state.footerText;
+
+      const tbody = $("gold-table-body");
+      tbody.innerHTML = "";
+      state.prices.forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="gold-type">${escapeHtml(p.type ?? "")}</td>
+          <td>${escapeHtml(p.buy ?? "")}</td>
+          <td>${escapeHtml(p.sell ?? "")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Ưu tiên URL (Kitco) -> dataUrl (admin upload) -> ảnh local
+      const chartUrl = (state.chart?.url || "").trim();
+      const chartDataUrl = state.chart?.dataUrl;
+
+      if (chartUrl) {
+        $("chart-image").src = withCacheBuster(chartUrl, dayKeyLocal());
+      } else if (
+        chartDataUrl &&
+        typeof chartDataUrl === "string" &&
+        chartDataUrl.startsWith("data:image")
+      ) {
+        $("chart-image").src = chartDataUrl;
+      } else {
+        $("chart-image").src = "assets/gold-chart.png";
+      }
+    }
+
+    // ===== Auto refresh chart theo ngày (nếu đang dùng chart.url) =====
+    let _lastDay = dayKeyLocal();
+    setInterval(() => {
+      const k = dayKeyLocal();
+      if (k !== _lastDay) {
+        _lastDay = k;
+        const url = (state.chart?.url || "").trim();
+        if (url) $("chart-image").src = withCacheBuster(url, k);
+      }
+    }, 30000);
+
+    // ===== Seed if empty =====
+    async function ensureSeed() {
+      const snap = await get(boardRef);
+      if (!snap.exists()) await set(boardRef, DEFAULT_BOARD);
+    }
+
+    // ===== Admin check =====
+    async function checkAdmin() {
+      if (!uid) return false;
+      const snap = await get(child(adminsRef, uid));
+      return snap.exists() && snap.val() === true;
+    }
+
+    // ===== Modal =====
+    function openEditModal() {
+      $("edit-modal").classList.add("active");
+
+      $("edit-shop-name").value = state.header?.shopName ?? "";
+      $("edit-mst").value = state.header?.mst ?? "";
+      $("edit-phone1").value = state.header?.phone1 ?? "";
+      $("edit-phone2").value = state.header?.phone2 ?? "";
+
+      const tbody = $("edit-table-body");
+      tbody.innerHTML = "";
+      (state.prices || []).forEach((p) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" value="${escapeHtml(p.type ?? "")}"></td>
+          <td><input type="text" value="${escapeHtml(p.buy ?? "")}"></td>
+          <td><input type="text" value="${escapeHtml(p.sell ?? "")}"></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function closeEditModal() {
+      $("edit-modal").classList.remove("active");
+    }
+
+    async function saveFromModal() {
+   
+
+      const newHeader = {
+        shopName: $("edit-shop-name").value.trim(),
+        mst: $("edit-mst").value.trim(),
+        phone1: $("edit-phone1").value.trim(),
+        phone2: $("edit-phone2").value.trim()
+      };
+
+      const rows = Array.from($("edit-table-body").querySelectorAll("tr"));
+      const newPrices = rows.map((row) => {
+        const inputs = row.querySelectorAll("input");
+        return {
+          type: inputs[0].value.trim(),
+          buy: inputs[1].value.trim(),
+          sell: inputs[2].value.trim()
+        };
+      });
+
+      await update(boardRef, {
+        header: newHeader,
+        prices: newPrices,
+        updatedAt: Date.now()
+      });
+
+      closeEditModal();
+    }
+
+    // ===== Chart upload (admin only) + resize theo scale hiện tại =====
+    const chartFrame = $("chart-frame");
+    const chartUpload = $("chart-upload");
+
+    chartFrame.addEventListener("click", () => {
+      
+      chartUpload.click();
+    });
+
+    chartUpload.addEventListener("change", async (e) => {
+      
+
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const s = getUiScale();
+      const maxW = Math.round(980 * s);
+      const maxH = Math.round(680 * s);
+
+      const dataUrl = await fileToResizedDataURL(file, maxW, maxH, 0.90);
+
+      // Khi admin upload -> ưu tiên dùng ảnh upload => set url = ""
+      await update(boardRef, {
+        chart: { url: "", dataUrl },
+        updatedAt: Date.now()
+      });
+
+      chartUpload.value = "";
+    });
+
+    function fileToResizedDataURL(file, maxW, maxH, quality){
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+            const w = Math.round(img.width * ratio);
+            const h = Math.round(img.height * ratio);
+            const canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ===== Hidden open edit: long press (mobile) + dblclick (PC) + Ctrl+E =====
+    const logoBtn = $("logoBtn");
+    let pressTimer = null;
+
+    logoBtn.addEventListener("dblclick", () => openEditModal());
+    logoBtn.addEventListener("touchstart", () => {
+      pressTimer = setTimeout(() => openEditModal(), 650);
+    }, { passive:true });
+    logoBtn.addEventListener("touchend", () => {
+      if (pressTimer) clearTimeout(pressTimer);
+      pressTimer = null;
+    }, { passive:true });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey && (e.key === "e" || e.key === "E")) openEditModal();
+      if (e.key === "Escape") closeEditModal();
+    });
+
+    $("cancel-edit").addEventListener("click", closeEditModal);
+    $("saveBtn").addEventListener("click", saveFromModal);
+
+    // ===== Auth + realtime sync =====
+    async function start() {
+      await signInAnonymously(auth).catch((err) => {
+        console.error(err);
+        alert("Không đăng nhập ẩn danh được. Hãy bật Anonymous trong Firebase Authentication.");
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        if (!user) return;
+
+        uid = user.uid;
+        $("uidText").textContent = uid;
+
+        await ensureSeed();
+
+        isAdmin = await checkAdmin();
+        $("adminState").textContent = isAdmin ? "CÓ QUYỀN SỬA" : "KHÔNG CÓ QUYỀN SỬA";
+
+        // realtime board
+        onValue(boardRef, (snap) => {
+          if (!snap.exists()) return;
+          state = snap.val();
+          renderAll();
+        });
+
+        // realtime quyền admin
+        onValue(child(adminsRef, uid), (snap) => {
+          isAdmin = snap.exists() && snap.val() === true;
+          $("adminState").textContent = isAdmin ? "CÓ QUYỀN SỬA" : "KHÔNG CÓ QUYỀN SỬA";
+        });
+      });
+    }
+
+    start();
+  </script>
+</body>
+</html>
